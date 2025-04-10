@@ -126,3 +126,7 @@ class Rating(models.Model):
         self.clean()
         super().save(*args, **kwargs)
 ```
+## Actividad 4:
+### Aplicación patrón Factory:
+
+![image](https://github.com/user-attachments/assets/1f394695-9c28-49bd-894f-a78133f5c6fd)
