@@ -130,6 +130,8 @@ class Rating(models.Model):
 ### Aplicación patrón Factory:
 
 ![image](https://github.com/user-attachments/assets/1f394695-9c28-49bd-894f-a78133f5c6fd)
+![image](https://github.com/user-attachments/assets/fe139202-5930-4a0d-8f50-56af8897f9c4)
+
 
 ## Actividad 5:
 ```python
