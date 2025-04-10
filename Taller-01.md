@@ -29,8 +29,64 @@ _**4.	Usabilidad:**_ Seria bueno agregar mas validaciones visuales para que las 
 _**5.	Documentación:**_ Hace falta una mayor documentación del proyecto, por medio de comentarios, para explicar ciertas secciones del código.
 
 ## Actividad 3:
+En la implementación anterior del proyecto, la clase Rating está definida de la siguiente manera, en la cual podemos ver que dicha clase depende del ORM de Dgango en la funcion clean().
+```python
+class Rating(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)  # Ensures ratings are deleted when a student is deleted
+    professor = models.ForeignKey(Professor, on_delete=models.CASCADE, related_name='ratings')  # Ensures ratings are deleted when a professor is deleted
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, default=1)  # Ensures ratings are linked to a course
+    rating = models.IntegerField()
+    review = models.TextField()
 
-`    def clean(self):
+    class Meta:
+        unique_together = ('student', 'professor', 'course')  # Ensure a student can only rate a professor for a specific course once
+
+    def clean(self):
         # Ensure the course is taught by the professor
-        if not self.professor.courses.filter(id=self.course.id).exists():
-            raise ValidationError(f"The course '{self.course}' is not taught by Professor {self.professor}.")`
+        if not self.professor.courses.filter(id=self.course.id).exists(): # en esta linea podemos ver la dependencia al ORM de Django y a la estructura del modelo professor ya que se hace uso de filter() y exist(). Y esto viola el principio de que una clase no puede depender de un objeto de bajo nivel.
+            raise ValidationError(f"The course '{self.course}' is not taught by Professor {self.professor}.")
+
+    def save(self, *args, **kwargs):
+        # Call clean method before saving
+        self.clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):  
+        return f"{self.student} rated {self.professor} for {self.course}: {self.rating}"
+```
+```python
+if not self.professor.courses.filter(id=self.course.id).exists():
+```
+En esta linea podemos ver la dependencia al ORM de Django y a la estructura del modelo professor ya que se hace uso de filter() y exist(). Y esto viola el principio de que una clase no puede depender de un objeto de bajo nivel.
+
+### Inversión de dependencia: 
+```python
+class TeachingVerifier(ABC):
+    @abstractmethod
+    def professor_teaches_course(self, professor, course) -> bool:
+        pass
+
+class ORMTeachingVerifier(TeachingVerifier):
+    def professor_teaches_course(self, professor, course) -> bool:
+        return professor.courses.filter(id=course.id).exists()
+    
+class Rating(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    professor = models.ForeignKey(Professor, on_delete=models.CASCADE, related_name='ratings')
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, default=1)
+    rating = models.IntegerField()
+    review = models.TextField()
+
+    verifier = ORMTeachingVerifier()
+
+    class Meta:
+        unique_together = ('student', 'professor', 'course')
+
+    def clean(self):
+        if not self.verifier.professor_teaches_course(self.professor, self.course):
+            raise ValidationError(f"The course '{self.course}' is not taught by Professor {self.professor}.")
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+```
