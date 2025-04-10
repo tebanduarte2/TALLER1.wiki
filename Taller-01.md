@@ -104,3 +104,25 @@ class ORMTeachingVerifier(TeachingVerifier):
         return professor.courses.filter(id=course.id).exists()
 
 ```
+Por ultimo definimos la clase rating de nuevo pero ahora Clean() no dependerá de un objeto de bajo nivel, ya que con la abstracción de la clase TeachingVerifier logramos que dependa de este objeto de alto nivel que con su metodo abstracto nos da la seguridad de que Rating no se verá afectado por la otra clase concreta.
+```python
+class Rating(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    professor = models.ForeignKey(Professor, on_delete=models.CASCADE, related_name='ratings')
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, default=1)
+    rating = models.IntegerField()
+    review = models.TextField()
+
+    verifier = ORMTeachingVerifier()
+
+    class Meta:
+        unique_together = ('student', 'professor', 'course')
+
+    def clean(self):
+        if not self.verifier.professor_teaches_course(self.professor, self.course):
+            raise ValidationError(f"The course '{self.course}' is not taught by Professor {self.professor}.")
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+```
