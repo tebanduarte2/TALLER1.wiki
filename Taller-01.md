@@ -29,3 +29,8 @@ _**4.	Usabilidad:**_ Seria bueno agregar mas validaciones visuales para que las 
 _**5.	Documentación:**_ Hace falta una mayor documentación del proyecto, por medio de comentarios, para explicar ciertas secciones del código.
 
 ## Actividad 3:
+
+`    def clean(self):
+        # Ensure the course is taught by the professor
+        if not self.professor.courses.filter(id=self.course.id).exists():
+            raise ValidationError(f"The course '{self.course}' is not taught by Professor {self.professor}.")`
