@@ -28,4 +28,4 @@ _**4.	Usabilidad:**_ Seria bueno agregar mas validaciones visuales para que las 
 
 _**5.	Documentación:**_ Hace falta una mayor documentación del proyecto, por medio de comentarios, para explicar ciertas secciones del código.
 
-##Actividad 3
+## Actividad 3:
