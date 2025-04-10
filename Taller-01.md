@@ -90,3 +90,17 @@ class Rating(models.Model):
         self.clean()
         super().save(*args, **kwargs)
 ```
+Para solucionarlo creamos una abstracción que seria la clase TeachingVerifier:
+```python
+class TeachingVerifier(ABC):
+    @abstractmethod
+    def professor_teaches_course(self, professor, course) -> bool:
+        pass
+```
+Luego creamos la clase concreta de esa abstraccion que seria ORMTeachingVerifier:
+```python
+class ORMTeachingVerifier(TeachingVerifier):
+    def professor_teaches_course(self, professor, course) -> bool:
+        return professor.courses.filter(id=course.id).exists()
+
+```
