@@ -27,3 +27,5 @@ _**3.	Hace falta definición de roles:**_ Actualmente no se gestionan permisos p
 _**4.	Usabilidad:**_ Seria bueno agregar mas validaciones visuales para que las acciones sean más comprensibles para el usuario.
 
 _**5.	Documentación:**_ Hace falta una mayor documentación del proyecto, por medio de comentarios, para explicar ciertas secciones del código.
+
+##Actividad 3
