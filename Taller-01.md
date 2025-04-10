@@ -128,6 +128,7 @@ class Rating(models.Model):
 ```
 ## Actividad 4:
 ### Aplicación patrón Factory:
+En este caso usamos el patrón Factory en las clases Student y Professor, para encapsular la lógica de creación de estos objetos y de esta forma mejorar la escalabilidad y mantenibilidad del proyecto ya que estas son reutilizables y se podrían usar los factories en varias partes del proyecto sin necesidad de repetir código.
 
 ![image](https://github.com/user-attachments/assets/1f394695-9c28-49bd-894f-a78133f5c6fd)
 ![image](https://github.com/user-attachments/assets/fe139202-5930-4a0d-8f50-56af8897f9c4)
